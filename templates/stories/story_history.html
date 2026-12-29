@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}{{ story.title }}: history{% endblock %}
+{% block content %}
+<a class="text-sm accent-text font-medium" href="{% url 'story_detail' story.pk %}">&larr; {{ story.title }}</a>
+<h1 class="page-title mt-1 mb-6">History and metrics</h1>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+  <div class="panel p-4">
+    <p class="text-sm muted">Passing in the latest run</p>
+    <p class="mt-1 stat-number">{% if latest %}{{ pass_rate }}%{% else %}–{% endif %}</p>
+    <p class="text-xs muted">{% if latest %}{{ latest.n_pass }} of {{ latest.n_total }} in run {{ latest.pk }}{% else %}No results yet{% endif %}</p>
+  </div>
+  <div class="panel p-4">
+    <p class="text-sm muted">Runs</p>
+    <p class="mt-1 stat-number">{{ runs|length }}</p>
+    <p class="text-xs muted">{{ runnable.total }} test results in total</p>
+  </div>
+  {% include "stories/_runnable_tile.html" %}
+</div>
+{% if chart %}{% include "stories/_run_chart.html" %}{% endif %}
+
+{% if cases %}
+<section class="panel p-6 mb-6 overflow-x-auto">
+  <h2 class="section-title">Tests, worst first</h2>
+  <p class="mb-3 text-xs muted">"Mixed" means a test has not always given the same result. Either the app changed or the test is unreliable.</p>
+  <table class="w-full text-sm">
+    <thead class="text-left muted"><tr>
+      <th class="py-2 pr-4 font-normal">Test</th><th class="py-2 pr-4 font-normal text-right">Runs</th>
+      <th class="py-2 pr-4 font-normal text-right">Passed</th><th class="py-2 font-normal">Latest results, newest last</th>
+    </tr></thead>
+    <tbody>
+      {% for c in cases %}
+        <tr class="border-t border-[color:var(--line)]">
+          <td class="py-2 pr-4"><a class="hover:underline" href="{% url 'story_detail' story.pk %}#case-{{ c.id }}">{{ c.title }}</a>{% if c.mixed %} <span class="rounded-full bg-[color:var(--accent-soft)] px-2 py-0.5 text-xs muted">Mixed</span>{% endif %}</td>
+          <td class="py-2 pr-4 text-right tabular-nums">{{ c.runs }}</td>
+          <td class="py-2 pr-4 text-right tabular-nums">{{ c.pass_rate }}%</td>
+          <td class="py-2"><span class="flex gap-0.5">{% for o in c.recent %}<a href="{% url 'run_detail' o.run %}" title="Run {{ o.run }}">{% include "stories/_outcome.html" with outcome=o.outcome %}</a>{% endfor %}</span></td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+
+<section class="panel p-6 overflow-x-auto">
+  <h2 class="section-title mb-3">All runs</h2>
+  <table class="w-full text-sm">
+    <thead class="text-left muted"><tr>
+      <th class="py-2 pr-4 font-normal">Run</th><th class="py-2 pr-4 font-normal">Started</th><th class="py-2 pr-4 font-normal">Status</th>
+      <th class="py-2 pr-4 font-normal text-right">Passed</th><th class="py-2 pr-4 font-normal text-right">Failed</th><th class="py-2 pr-4 font-normal text-right">Errors</th>
+      <th class="py-2 font-normal">Notes</th>
+    </tr></thead>
+    <tbody class="tabular-nums">
+      {% for run in page %}
+        <tr class="border-t border-[color:var(--line)]">
+          <td class="py-2 pr-4"><a class="accent-text font-medium" href="{% url 'run_detail' run.pk %}">{{ run.pk }}</a></td>
+          <td class="py-2 pr-4 whitespace-nowrap">{{ run.started_at|date:"d M Y H:i" }}</td>
+          <td class="py-2 pr-4">{{ run.get_status_display }}</td>
+          <td class="py-2 pr-4 text-right">{{ run.n_pass }}</td><td class="py-2 pr-4 text-right">{{ run.n_fail }}</td><td class="py-2 pr-4 text-right">{{ run.n_error }}</td>
+          <td class="py-2 muted">{% if run.error %}{{ run.error }}{% elif run.repair_attempted %}Repair attempted{% endif %}</td>
+        </tr>
+      {% empty %}<tr><td class="py-2 muted" colspan="7">No runs yet. Approve some test cases and run them from the story page.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  {% if page.paginator.num_pages > 1 %}
+    <p class="mt-3 flex gap-4 text-sm">
+      {% if page.has_previous %}<a class="accent-text font-medium" href="?page={{ page.previous_page_number }}">Newer</a>{% endif %}
+      <span class="muted">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}<a class="accent-text font-medium" href="?page={{ page.next_page_number }}">Older</a>{% endif %}
+    </p>
+  {% endif %}
+</section>
+{% endblock %}

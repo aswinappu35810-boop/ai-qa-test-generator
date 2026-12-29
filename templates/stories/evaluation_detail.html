@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}{{ evaluation.name }}{% endblock %}
+{% block content %}
+<a class="text-sm accent-text font-medium" href="{% url 'evaluation_list' %}">&larr; Evaluation</a>
+<h1 class="page-title mt-1 mb-1">{{ evaluation.name }}</h1>
+<p class="text-sm muted mb-6">{{ evaluation.created_at|date:"d M Y H:i" }} · {{ evaluation.model }} · {{ s.tests }} tests · {% if evaluation.report.reviewed %}approved by a person{% else %}not reviewed by a person{% endif %}</p>
+
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+  <div class="panel p-4">
+    <p class="text-sm muted">Planted bugs caught</p>
+    <p class="mt-1 stat-number">{{ s.caught_rate }}%</p>
+    <p class="text-xs muted">{{ s.caught }} of {{ s.chances }}{% if s.suites > 1 %} ({{ s.bugs|length }} bugs, {{ s.suites }} suites){% endif %}</p>
+  </div>
+  <div class="panel p-4">
+    <p class="text-sm muted">False alarms</p>
+    <p class="mt-1 stat-number">{{ s.false_alarm_rate }}%</p>
+    <p class="text-xs muted">{{ s.false_alarms|length }} of {{ s.tests }} tests do not pass on the correct API</p>
+  </div>
+  <div class="panel p-4">
+    <p class="text-sm muted">Runnable scripts</p>
+    <p class="mt-1 stat-number">{{ s.runnable_after }}%</p>
+    <p class="text-xs muted">{{ s.runnable_before }}% before repair</p>
+  </div>
+</div>
+
+<section class="panel p-6 mb-6 overflow-x-auto">
+  <h2 class="section-title">Planted bugs, hardest first</h2>
+  <p class="mb-3 text-xs muted">Each bug is turned on alone. It is caught when a test that passes on the correct API stops passing.</p>
+  <table class="w-full text-sm">
+    <thead class="text-left muted"><tr>
+      <th class="py-2 pr-4 font-normal">Bug</th><th class="py-2 pr-4 font-normal">Caught</th><th class="py-2 font-normal">By</th>
+    </tr></thead>
+    <tbody>
+      {% for b in s.bugs %}
+        <tr class="border-t border-[color:var(--line)] align-top">
+          <td class="py-2 pr-4">{{ b.text }}</td>
+          <td class="py-2 pr-4 whitespace-nowrap">{% if s.suites > 1 %}{{ b.caught }} of {{ s.suites }} suites{% else %}{{ b.caught|yesno:"Yes,No" }}{% endif %}</td>
+          <td class="py-2 muted">{% if b.tests %}<details><summary class="cursor-pointer">{{ b.tests|length }} test{{ b.tests|length|pluralize }}</summary>
+            <ul class="list-disc pl-5">{% for t in b.tests %}<li>{{ t }}</li>{% endfor %}</ul></details>{% else %}No test{% endif %}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+{% if s.repair %}
+<section class="panel p-6 mb-6 overflow-x-auto">
+  <h2 class="section-title">Self-repair: {{ s.repair_fixed }} of {{ s.repair|length }} faults fixed</h2>
+  <p class="mb-3 text-xs muted">Generated scripts rarely break, so a working script was broken on purpose in each way below. Runnable tests went from {{ s.repair_before }}% to {{ s.repair_after }}%.</p>
+  <table class="w-full text-sm">
+    <thead class="text-left muted"><tr>
+      <th class="py-2 pr-4 font-normal">Fault</th><th class="py-2 pr-4 font-normal text-right">Before</th>
+      <th class="py-2 pr-4 font-normal text-right">After</th><th class="py-2 font-normal">Note</th>
+    </tr></thead>
+    <tbody class="tabular-nums">
+      {% for r in s.repair %}
+        <tr class="border-t border-[color:var(--line)] align-top">
+          <td class="py-2 pr-4 whitespace-nowrap">{{ r.fault }}</td>
+          <td class="py-2 pr-4 text-right whitespace-nowrap">{{ r.before }} of {{ r.tests }}</td>
+          <td class="py-2 pr-4 text-right whitespace-nowrap">{{ r.after }} of {{ r.tests }}</td>
+          <td class="py-2 muted">{{ r.note }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+
+<section class="panel p-6 mb-6 overflow-x-auto">
+  <h2 class="section-title mb-3">Suites</h2>
+  <table class="w-full text-sm tabular-nums">
+    <thead class="text-left muted"><tr>
+      <th class="py-2 pr-4 font-normal">Suite</th><th class="py-2 pr-4 font-normal text-right">Tests</th>
+      <th class="py-2 pr-4 font-normal text-right">Bugs caught</th><th class="py-2 pr-4 font-normal text-right">False alarms</th>
+      <th class="py-2 pr-4 font-normal text-right">Time to generate</th><th class="py-2 font-normal text-right">Time to run</th>
+    </tr></thead>
+    <tbody>
+      {% for p in s.per_suite %}
+        <tr class="border-t border-[color:var(--line)]">
+          <td class="py-2 pr-4">{{ forloop.counter }}</td><td class="py-2 pr-4 text-right">{{ p.tests }}</td>
+          <td class="py-2 pr-4 text-right">{{ p.caught }} of {{ p.bugs }}</td><td class="py-2 pr-4 text-right">{{ p.false_alarms }}</td>
+          <td class="py-2 pr-4 text-right">{% if p.generate_seconds is None %}–{% else %}{{ p.generate_seconds }} s{% endif %}</td>
+          <td class="py-2 text-right">{{ p.run_seconds }} s</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+{% if s.false_alarms %}
+<section class="panel p-6">
+  <h2 class="section-title mb-3">False alarms</h2>
+  {% for a in s.false_alarms %}
+    <details class="border-t border-[color:var(--line)] py-2 text-sm">
+      <summary class="cursor-pointer">{{ a.title }}</summary>
+      <pre class="mt-2 overflow-x-auto rounded-lg bg-[color:var(--code)] p-3 text-xs text-[color:var(--code-ink)]">{{ a.log }}</pre>
+    </details>
+  {% endfor %}
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,5 @@
+<div class="panel p-4" title="Tests that ran without a syntax, import or undefined-name error, over all runs">
+  <p class="text-sm muted">Runnable scripts</p>
+  <p class="mt-1 stat-number">{% if runnable.total %}{{ runnable.after }}%{% else %}–{% endif %}</p>
+  <p class="text-xs muted">{% if runnable.total %}{{ runnable.before }}% before repair, {{ runnable.repaired }} repaired{% else %}No runs yet{% endif %}</p>
+</div>

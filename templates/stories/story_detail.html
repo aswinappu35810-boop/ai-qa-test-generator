@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}{{ story.title }}{% endblock %}
+{% block content %}
+<div class="flex items-start justify-between mb-4">
+  <h1 class="page-title">{{ story.title }}</h1>
+  <div class="flex gap-3 text-sm">
+    <a class="accent-text font-medium" href="{% url 'story_edit' story.pk %}">Edit</a>
+    <a class="text-red-700" href="{% url 'story_delete' story.pk %}">Delete</a>
+  </div>
+</div>
+<ol class="steps panel mb-6 p-5" aria-label="Progress">
+  {% for step in steps %}<li class="{{ step.state }}" {% if step.state == 'now' %}aria-current="step"{% endif %}>{{ step.name }}</li>{% endfor %}
+</ol>
+{% if n_without_script %}
+<div class="mb-6 rounded-2xl border border-amber-300 bg-amber-50 px-5 py-4 text-amber-900">
+  <b>{{ n_without_script }} test case{{ n_without_script|pluralize }} cannot run yet.</b>
+  {% if story.test_environment %}Select "Regenerate" below to give them a script.{% else %}First <a class="underline" href="{% url 'story_edit' story.pk %}">edit the story</a> and say what the tests may rely on. Then select "Regenerate" below.{% endif %}
+</div>
+{% endif %}
+<section class="panel p-6 mb-6">
+  <h2 class="section-title mb-2">Description</h2>
+  <p class="whitespace-pre-line">{{ story.description }}</p>
+  <h2 class="section-title mt-6 mb-2">Acceptance criteria</h2>
+  <ul class="list-disc pl-5 space-y-1">
+    {% for c in criteria %}<li>{{ c }}</li>{% empty %}<li class="list-none muted">None provided.</li>{% endfor %}
+  </ul>
+</section>
+{% if story.test_environment %}
+<section class="panel p-6 mb-6">
+  <h2 class="section-title mb-2">Test environment</h2>
+  <p class="whitespace-pre-line">{{ story.test_environment }}</p>
+</section>
+{% endif %}
+{% if runs %}
+<section class="panel p-6 mb-6">
+  <div class="flex justify-between mb-2">
+    <h2 class="section-title">Recent runs</h2>
+    <a class="text-sm accent-text font-medium" href="{% url 'story_history' story.pk %}">History and metrics</a>
+  </div>
+  {% for run in runs %}
+    <a href="{% url 'run_detail' run.pk %}" class="flex justify-between border-t border-[color:var(--line)] py-2 text-sm hover:underline">
+      <span>Run {{ run.pk }} · {{ run.started_at|date:"d M Y H:i" }}</span>
+      {% with c=run.counts %}<span>{{ run.get_status_display }} · {{ c.pass }} passed, {{ c.fail }} failed, {{ c.error }} errors</span>{% endwith %}
+    </a>
+  {% endfor %}
+</section>
+{% endif %}
+<section class="panel p-6">
+  <div class="flex items-center justify-between mb-4">
+    <h2 class="section-title">Test cases ({{ story.test_cases.count }})</h2>
+    <form method="post" action="{% url 'story_generate' story.pk %}"
+          data-wait="Gemini is planning your tests|This usually takes 30 to 90 seconds. Please keep this page open.">
+      {% csrf_token %}
+      <button class="btn">
+        {% if story.test_cases.exists %}Regenerate{% else %}Generate test cases{% endif %}
+      </button>
+    </form>
+  </div>
+  {% if cases %}
+    <div class="flex flex-wrap items-center justify-between gap-3 border-t border-[color:var(--line)] py-3 text-sm">
+      <p class="muted">{{ counts.approved }} approved · {{ counts.rejected }} rejected · {{ counts.pending }} pending</p>
+      {% if counts.approved %}
+        <a class="accent-text font-medium" href="{% url 'story_script' story.pk %}">View pytest file</a>
+        <form method="post" action="{% url 'story_run' story.pk %}">
+          {% csrf_token %}
+          <button class="btn">Run approved tests</button>
+        </form>
+      {% endif %}
+      {% if counts.pending %}
+        <form method="post" action="{% url 'story_approve_all' story.pk %}"
+              onsubmit="return confirm('Approve all {{ counts.pending }} pending test cases?');">
+          {% csrf_token %}
+          <button class="accent-text font-medium">Approve all pending</button>
+        </form>
+      {% endif %}
+    </div>
+  {% endif %}
+  {% for case in cases %}
+    <div id="case-{{ case.pk }}" class="border-t border-[color:var(--line)] py-3 flex flex-wrap items-start gap-3 sm:flex-nowrap">
+      <details class="min-w-0 flex-1 basis-full sm:basis-0">
+        <summary class="cursor-pointer">
+          <span class="font-medium">{{ case.title }}</span>
+          <span class="ml-2 rounded-full px-2 py-0.5 text-xs {% if case.type == 'positive' %}bg-green-100 text-green-800{% elif case.type == 'negative' %}bg-red-100 text-red-800{% else %}bg-amber-100 text-amber-800{% endif %}">{{ case.get_type_display }}</span>
+          <span class="ml-1 text-xs {% if case.status == 'approved' %}text-green-700 font-medium{% elif case.status == 'rejected' %}text-red-700 font-medium{% else %}muted{% endif %}">{{ case.get_status_display }}</span>
+        </summary>
+        <div class="mt-3 text-sm space-y-3">
+          {% if case.preconditions %}<div><h3 class="font-medium">Preconditions</h3><p class="whitespace-pre-line">{{ case.preconditions }}</p></div>{% endif %}
+          <div><h3 class="font-medium">Steps</h3>
+            <ol class="list-decimal pl-5">{% for step in case.steps %}<li>{{ step }}</li>{% endfor %}</ol></div>
+          <div><h3 class="font-medium">Expected result</h3><p class="whitespace-pre-line">{{ case.expected_result }}</p></div>
+          <div><h3 class="font-medium">pytest script</h3>
+            {% if case.script %}<pre class="overflow-x-auto rounded-lg bg-[color:var(--code)] p-3 text-xs text-[color:var(--code-ink)]">{{ case.script }}</pre>
+            {% else %}<p class="muted">No script yet. Regenerate, or add the request with Edit.</p>{% endif %}</div>
+        </div>
+      </details>
+      <form method="post" action="{% url 'case_set_status' case.pk %}" class="flex shrink-0 gap-2 text-sm">
+        {% csrf_token %}
+        {% if case.status != 'approved' %}<button name="status" value="approved" class="rounded border border-green-300 px-2 py-0.5 text-green-700 hover:bg-green-50">Approve</button>{% endif %}
+        {% if case.status != 'rejected' %}<button name="status" value="rejected" class="rounded border border-red-300 px-2 py-0.5 text-red-700 hover:bg-red-50">Reject</button>{% endif %}
+        {% if case.status != 'pending' %}<button name="status" value="pending" class="rounded border border-[color:var(--line)] px-2 py-0.5 muted hover:bg-[color:var(--tint)]">Undo</button>{% endif %}
+        <a href="{% url 'case_edit' case.pk %}" class="px-1 py-0.5 accent-text font-medium">Edit</a>
+      </form>
+    </div>
+  {% empty %}
+    <p class="border-t border-[color:var(--line)] py-6 text-center muted">No test cases yet. Select "Generate test cases" and Gemini will plan them for you.</p>
+  {% endfor %}
+</section>
+{% endblock %}

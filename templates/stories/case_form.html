@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="page-title mb-6">Edit test case</h1>
+<form method="post" class="panel p-6 space-y-4">
+  {% csrf_token %}
+  <p class="muted">Saving approves this case, because you have just read it.</p>
+  {% for field in form %}
+    {% if field.name == 'setup' %}<details class="rounded-xl border border-[color:var(--line)] p-4 space-y-4" {% if form.setup.errors or form.request.errors %}open{% endif %}>
+      <summary class="cursor-pointer font-semibold">Technical details</summary>
+      <p class="text-sm muted">The exact requests the test sends. Change these if you change what the test does, because the words above do not change the code.</p>{% endif %}
+    <div>
+      <label for="{{ field.id_for_label }}" class="block text-sm font-medium mb-1">{{ field.label }}</label>
+      {{ field }}
+      {% if field.help_text %}<p class="text-xs muted mt-1">{{ field.help_text }}</p>{% endif %}
+      {% for e in field.errors %}<p class="text-sm text-red-600 mt-1">{{ e }}</p>{% endfor %}
+    </div>
+    {% if field.name == 'request' %}</details>{% endif %}
+  {% endfor %}
+  <div class="flex gap-3">
+    <button class="btn">Save and approve</button>
+    <a href="{% url 'story_detail' case.story_id %}#case-{{ case.pk }}" class="px-4 py-2 muted">Cancel</a>
+  </div>
+</form>
+{% endblock %}

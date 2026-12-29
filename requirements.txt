@@ -1,0 +1,10 @@
+django>=6.1
+python-dotenv
+google-genai>=3.12,<4
+pydantic
+jinja2
+requests
+pytest
+celery[redis]>=5.7
+whitenoise>=6.9
+pywin32; sys_platform == "win32"

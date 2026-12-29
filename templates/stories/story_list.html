@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Stories{% endblock %}
+{% block content %}
+<h1 class="page-title">Stories</h1>
+<p class="mt-2 mb-8 muted">Each story is one feature of your app, with its tests.</p>
+<div class="grid gap-4 sm:grid-cols-2">
+{% for story in stories %}
+  <a href="{% url 'story_detail' story.pk %}" class="panel p-6">
+    <h2 class="section-title">{{ story.title }}</h2>
+    <p class="mt-1 text-sm muted">{{ story.description|truncatechars:130 }}</p>
+    <p class="mt-4 text-sm">{% if not story.n_cases %}No test cases yet{% else %}{{ story.n_cases }} test case{{ story.n_cases|pluralize }}, {{ story.n_approved }} approved{% if story.n_pending %}, {{ story.n_pending }} to review{% endif %}{% endif %} <span class="muted">· {{ story.created_at|date:"d M Y" }}</span></p>
+  </a>
+{% empty %}
+  <div class="panel p-10 text-center sm:col-span-2">
+    <h2 class="section-title">No stories yet</h2>
+    <p class="mx-auto mt-2 max-w-md muted">Start with the login example. It is filled in for you and works with the included sample app.</p>
+    <a class="btn btn-big mt-6" href="{% url 'story_create' %}?start=login">Open the login example</a>
+  </div>
+{% endfor %}
+</div>
+{% endblock %}

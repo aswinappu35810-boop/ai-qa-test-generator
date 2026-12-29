@@ -1,0 +1,9 @@
+# The container generated tests run in when TEST_SANDBOX=docker.
+# Build it from the project folder, and again whenever stories/sandbox_child.py changes:
+#   docker build -t ai-qa-sandbox -f Dockerfile.sandbox stories
+# The last word limits what Docker is sent, so .env and the database stay out of it.
+FROM python:3.13-slim
+RUN pip install --no-cache-dir pytest requests colorama
+COPY sandbox_child.py /sandbox_child.py
+USER nobody
+ENTRYPOINT ["python", "-I", "-B", "-X", "utf8", "/sandbox_child.py"]

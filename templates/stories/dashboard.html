@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block backdrop %}data-pass="{{ passed }}" data-fail="{{ n_fail }}" data-error="{{ n_error }}"{% endblock %}
+{% block content %}
+<section class="panel rings flex flex-wrap items-center gap-8 p-8 sm:p-10">
+  <div class="min-w-0 flex-1 basis-80">
+    <p class="flex items-center gap-3 text-sm accent-text font-semibold"><span class="live-dot"></span>
+      {% if latest_run %}Last run {{ latest_run.started_at|timesince }} ago{% else %}Waiting for your first run{% endif %}</p>
+    <h1 class="page-title mt-3">Dashboard</h1>
+    <p class="mt-3 max-w-xl text-lg leading-relaxed">{{ briefing }}</p>
+    <p class="mt-3 max-w-xl text-sm muted">This page answers three questions: is my app working, what broke, and what should I do next? The colours moving behind it {% if total %}are your latest results: green passed, red failed, blue could not finish{% else %}will show your results once you run some tests{% endif %}.</p>
+  </div>
+  <div class="score" role="img" aria-label="{% if total %}{{ pass_rate }}% of tests passing{% else %}No results yet{% endif %}">
+    <span class="glow-tile pop"><span class="score-number">{% if total %}<span data-count>{{ pass_rate }}</span>%{% else %}–{% endif %}</span><span class="block text-sm">{% if total %}passing{% else %}no results yet{% endif %}</span></span>
+  </div>
+</section>
+
+{% if next_steps %}
+<section class="mt-10">
+  <h2 class="section-title">What to do <span class="soft">next</span></h2>
+  <div class="mt-4 grid gap-4 sm:grid-cols-2">
+    {% for step in next_steps %}
+      <a class="panel flex items-start gap-4 p-5" href="{{ step.url }}">
+        <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span>
+        <span class="min-w-0"><b class="block">{{ step.title }}</b><span class="text-sm muted">{{ step.text }}</span></span>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="mt-10">
+  <h2 class="section-title">Your numbers, <span class="soft">and what they mean</span></h2>
+  <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="panel reveal p-6">
+      <p class="font-semibold">Stories</p>
+      <p class="mt-1 stat-number"><span data-count>{{ stories|length }}</span></p>
+      <p class="text-sm">{{ n_approved }} of {{ n_cases }} test cases approved</p>
+      <p class="mt-3 text-sm muted">A story is one feature you want tested. Only approved cases run.</p>
+    </div>
+    <div class="panel reveal p-6">
+      <p class="font-semibold">Passing now</p>
+      <p class="mt-1 stat-number">{% if total %}<span data-count>{{ pass_rate }}</span>%{% else %}–{% endif %}</p>
+      <p class="text-sm">{% if total %}{{ passed }} of {{ total }} in the latest runs{% else %}No runs yet{% endif %}</p>
+      <p class="mt-3 text-sm muted">Your app did what the story says. It counts the newest run of each story.</p>
+    </div>
+    <div class="panel reveal p-6">
+      <p class="font-semibold">Need attention</p>
+      <p class="mt-1 stat-number"><span data-count>{{ failures|length }}</span></p>
+      <p class="text-sm">{{ n_fail }} failed, {{ n_error }} error{{ n_error|pluralize }}</p>
+      <p class="mt-3 text-sm muted">Failed means your app gave another answer than expected. Error means the test could not finish.</p>
+    </div>
+    <div class="panel reveal p-6">
+      <p class="font-semibold">Runnable scripts</p>
+      <p class="mt-1 stat-number">{% if runnable.total %}<span data-count>{{ runnable.after }}</span>%{% else %}–{% endif %}</p>
+      <p class="text-sm">{% if runnable.total %}{{ runnable.before }}% before repair, {{ runnable.repaired }} repaired{% else %}No runs yet{% endif %}</p>
+      <p class="mt-3 text-sm muted">How often the generated code itself works, whatever your app answers.</p>
+    </div>
+  </div>
+</section>
+
+{% if chart %}<div class="mt-10">{% include "stories/_run_chart.html" %}</div>{% endif %}
+
+{% if failures %}
+<section class="panel mt-10 p-6">
+  <h2 class="section-title">Need attention</h2>
+  <p class="mb-3 text-sm muted">Tests that did not pass the last time they ran. Select one to read the full explanation.</p>
+  {% for r in failures %}
+    <a href="{% url 'run_detail' r.run_id %}" class="flex gap-3 rounded-lg border-t border-[color:var(--line)] px-2 py-3 text-sm hover:bg-[color:var(--tint)]">
+      {% include "stories/_outcome.html" with outcome=r.outcome %}
+      <span><span class="font-medium">{{ r.test_case.title }}</span> <span class="muted">{{ r.run.story.title }}</span>
+        {% if r.cause_type %}<span class="block muted">{{ r.get_cause_type_display }}. {{ r.next_step }}</span>{% endif %}</span>
+    </a>
+  {% endfor %}
+</section>
+{% endif %}
+
+{% if stories %}
+<section class="mt-10">
+  <h2 class="section-title">Your stories</h2>
+  <p class="text-sm muted">Select a story to see its history and which tests are unreliable.</p>
+  <div class="mt-4 grid gap-4 sm:grid-cols-2">
+    {% for s in stories %}
+      <a class="panel p-5" href="{% url 'story_history' s.pk %}">
+        <span class="flex items-baseline justify-between gap-3"><b class="min-w-0 truncate">{{ s.title }}</b><span class="font-bold tabular-nums">{% if s.latest %}{{ s.pass_rate }}%{% endif %}</span></span>
+        {% if s.latest %}
+          <span class="bar my-3" aria-hidden="true">{% if s.latest.n_pass %}<span style="flex:{{ s.latest.n_pass }};background:var(--pass)"></span>{% endif %}{% if s.latest.n_fail %}<span style="flex:{{ s.latest.n_fail }};background:var(--fail)"></span>{% endif %}{% if s.latest.n_error %}<span style="flex:{{ s.latest.n_error }};background:var(--error)"></span>{% endif %}</span>
+          <span class="block text-sm muted">{{ s.latest.n_pass }} passed, {{ s.latest.n_fail }} failed, {{ s.latest.n_error }} errors · {{ s.latest.started_at|date:"d M H:i" }}</span>
+        {% else %}<span class="mt-2 block text-sm muted">Not run yet · {{ s.n_approved }} of {{ s.n_cases }} cases approved</span>{% endif %}
+      </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

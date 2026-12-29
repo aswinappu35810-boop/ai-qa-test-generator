@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+{% block title %}AI QA Generator: tests from plain words{% endblock %}
+{% block main_class %}home{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1 class="hero-title">
+    <span class="line" style="--d:0.1s"><span>Plain words in.</span></span>
+    <span class="line second" style="--d:0.45s"><span>Real tests out.</span></span>
+  </h1>
+
+  <div class="tile-white hero-tile-a" aria-hidden="true">
+    <div class="slide"><i class="mark"></i><i class="mark bad"></i><i class="mark"></i><i class="mark"></i><i class="mark"></i><i class="mark bad"></i><i class="mark"></i><i class="mark"></i></div>
+  </div>
+  <div class="tile-white hero-tile-b" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 8a3 3 0 0 1 6 0M7 11a5 5 0 0 1 10 0v4a5 5 0 0 1-10 0zM12 11v8M7 13H3.5M20.5 13H17M7.5 17 5 19.5M16.5 17l2.5 2.5M8 9 5.5 6.500M16 9l2.500-2.500"/></svg>
+  </div>
+
+  <div class="phone" role="img" aria-label="Example: a login story turns into four tests. Three pass and one finds a bug.">
+    <div class="phone-screen">
+      <div class="flex items-center gap-2"><span class="brand-mark"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.8 4.6 4.6L19 7.4"/></svg></span><span class="leading-tight"><b class="block">User login</b><span class="muted">Your story</span></span><span class="badge ml-auto">4 tests</span></div>
+      <div class="phone-card"><p><b>Password must be 8 to 64 characters.</b></p><p class="muted">A wrong password is refused.</p></div>
+      <b>Results</b>
+      <div class="phone-row"><span class="mark" style="--n:0"></span>Correct password logs in</div>
+      <div class="phone-row"><span class="mark" style="--n:1"></span>Wrong password is refused</div>
+      <div class="phone-row"><span class="mark" style="--n:2"></span>8 characters is accepted</div>
+      <div class="phone-row"><span class="mark bad" style="--n:3"></span><span><b>7 characters is refused</b><span class="block muted">The app let it in. That is a bug.</span></span></div>
+      <div class="phone-button">See what went wrong</div>
+    </div>
+  </div>
+
+  <p class="hero-left display">The easy way to<br>test your API.</p>
+  <div class="hero-right">
+    <p class="muted">Describe a feature. Gemini plans the tests, you approve them, and the site runs them and explains what breaks.</p>
+    <div class="mt-5 flex flex-wrap gap-2">
+      <a class="btn" href="{% url 'story_create' %}">Create a story</a>
+      <a class="btn" href="{% url 'story_create' %}?start=login">Try the example</a>
+    </div>
+  </div>
+</section>
+
+<div class="sheet">
+  <section id="how" class="how">
+    <h2 class="how-title display">
+      <span class="tile-white tile-tilt" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v16H5zM9 9h6M9 13h6"/></svg></span>
+      <span class="line"><span>How it</span></span>
+      <span class="glow-tile pop">works</span>
+    </h2>
+  </section>
+
+  <section class="wrap pt-24">
+    <h2 class="split-title">
+      <span class="line"><span>One short story.</span></span><br>
+      <span class="line" style="--d:0.25s"><span>Many <span class="soft">careful tests.</span></span></span>
+    </h2>
+    <p class="mx-auto mt-6 max-w-xl text-center muted">Six steps from an idea to a tested feature. You only do the first and the third.</p>
+
+    <div class="stack mt-14">
+      <article class="stack-card" style="--i:0">
+        <div class="stack-inner ">
+          <div class="stack-text">
+            <p class="step">1. You describe</p>
+            <h3>Tell it about a feature.<br><span class="soft">Hardly type.</span></h3>
+            <p class="mt-4 muted">Pick an example, or type a short idea and let Gemini write the story. Suggested checks are one click away.</p>
+          </div>
+          <div class="mock" aria-hidden="true">
+            <div class="mock-card float"><b>Login</b><span class="muted block">Example picked</span></div>
+            <div class="mock-card mock-violet float" style="--f:1.2s"><span class="block text-sm">Suggested check</span><b>+ Wrong password is refused</b></div>
+            <div class="mock-card float" style="--f:2.1s"><b>+ Missing email is refused</b></div>
+          </div>
+        </div>
+      </article>
+      <article class="stack-card" style="--i:1">
+        <div class="stack-inner tinted">
+          <div class="stack-text">
+            <p class="step">2. Gemini plans</p>
+            <h3>It thinks of the cases<br><span class="soft">people forget.</span></h3>
+            <p class="mt-4 muted">Normal use, wrong inputs and limits, each with its steps and the result to expect.</p>
+          </div>
+          <div class="bars" aria-hidden="true">
+            <div style="--h:62%;--c:#f9d62e;--t:#1b1044"><b>5</b><span>Normal</span></div>
+            <div style="--h:96%;--c:#6414f4;--t:#fff"><b>8</b><span>Wrong input</span></div>
+            <div style="--h:50%;--c:#1d68e6;--t:#fff"><b>4</b><span>Limits</span></div>
+          </div>
+        </div>
+      </article>
+      <article class="stack-card" style="--i:2">
+        <div class="stack-inner deep">
+          <div class="stack-text">
+            <p class="step">3. You decide</p>
+            <h3>Nothing runs<br><span class="soft">until you approve.</span></h3>
+            <p class="mt-4 muted">Approve, edit or reject each case. The AI suggests and you stay in charge.</p>
+          </div>
+          <div class="mock" aria-hidden="true">
+            <div class="mock-card float flex items-center gap-3" style="--f:0s"><span class="mark"></span><b>Wrong password is refused</b></div>
+            <div class="mock-card float flex items-center gap-3" style="--f:1.2s"><span class="mark"></span><b>Account locks after 5 tries</b></div>
+            <div class="mock-card float flex items-center gap-3" style="--f:2.1s"><span class="mark bad"></span><b>Login with a phone number</b></div>
+          </div>
+        </div>
+      </article>
+      <article class="stack-card" style="--i:3">
+        <div class="stack-inner ">
+          <div class="stack-text">
+            <p class="step">4. The site builds</p>
+            <h3>Real test code.<br><span class="soft">One fixed pattern.</span></h3>
+            <p class="mt-4 muted">The AI only fills in values. A template writes the pytest file, so every script is easy to read.</p>
+          </div>
+          <pre class="code">def test_wrong_password():
+    r = send('POST', '/api/login', body)
+    assert r.status_code == 401</pre>
+        </div>
+      </article>
+      <article class="stack-card" style="--i:4">
+        <div class="stack-inner tinted">
+          <div class="stack-text">
+            <p class="step">5. The site runs</p>
+            <h3>In a separate place.<br><span class="soft">With limits.</span></h3>
+            <p class="mt-4 muted">Tests run apart from this website and have a time limit. A script that is broken gets one repair by Gemini, and you see the change.</p>
+          </div>
+          <div class="mock" aria-hidden="true">
+            <div class="mock-card float flex items-center gap-3" style="--f:0s"><span class="mark"></span><b>Calls your app</b></div>
+            <div class="mock-card float flex items-center gap-3" style="--f:1.2s"><span class="mark bad"></span><b>Other websites</b></div>
+            <div class="mock-card mock-violet float" style="--f:2.1s"><span class="block text-sm">Broken script</span><b>One repair</b></div>
+          </div>
+        </div>
+      </article>
+      <article class="stack-card" style="--i:5">
+        <div class="stack-inner deep">
+          <div class="stack-text">
+            <p class="step">6. You understand</p>
+            <h3>Every failure explained<br><span class="soft">in plain words.</span></h3>
+            <p class="mt-4 muted">You get a likely cause and a next step. The explanation is written by AI, so check it against the log.</p>
+          </div>
+          <div class="mock" aria-hidden="true">
+            <div class="mock-card float"><span class="muted block text-sm">What happened</span><b>A 7-character password was accepted</b></div>
+            <div class="mock-card mock-violet float" style="--f:1.4s"><span class="block text-sm">Next step</span><b>Set the minimum length to 8</b></div>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <div class="bento mt-14">
+      {% if s %}
+      <div class="bento-card text-center reveal">
+        <p class="card-title">It found</p>
+        <p class="big-number my-auto"><span data-count>{{ s.caught }}</span></p>
+        <p class="muted">of {{ s.chances }} planted bugs found in our sample login app. <a class="accent-text underline" href="{% url 'evaluation_detail' evaluation.pk %}">See the measurement</a></p>
+      </div>
+      <div class="bento-card text-center reveal" style="--d:0.12s">
+        <p class="card-title">False alarms</p>
+        <p class="big-number my-auto"><span data-count>{{ s.false_alarms|length }}</span></p>
+        <p class="muted">of {{ s.tests }} tests complained about a correct app</p>
+      </div>
+      {% endif %}
+      <div class="bento-card text-center reveal" style="--d:0.24s">
+        <p class="card-title">Start from</p>
+        <p class="big-number my-auto"><span data-count>{{ n_examples }}</span></p>
+        <p class="muted">ready-made examples, so you never face an empty page</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap statement">
+    <h2 class="statement-title display">
+      <span class="line" style="margin-left:3.1em"><span>You</span></span>
+      <span class="glow-tile pop" style="margin-left:0.5em">decide</span>
+      <span class="line" style="margin-left:1.9em;--d:0.2s"><span>what gets</span></span>
+      <span class="line" style="margin-left:1em;--d:0.4s"><span>tested</span></span>
+      <span class="tile-white statement-a" aria-hidden="true"><span class="slide"><i class="mark"></i><i class="mark"></i><i class="mark bad"></i><i class="mark"></i><i class="mark"></i><i class="mark"></i><i class="mark bad"></i><i class="mark"></i></span></span>
+      <span class="tile-white statement-b" aria-hidden="true"><span class="mark"></span></span>
+    </h2>
+    <div class="reveal mx-auto max-w-xl text-center">
+      <p class="text-lg font-semibold">Try it with the login example. It is filled in for you and works with the sample app in this project.</p>
+      <div class="mt-6 flex flex-wrap justify-center gap-2">
+        <a class="btn" href="{% url 'story_create' %}?start=login">Open the example</a>
+        <a class="btn-light" href="{% url 'dashboard' %}">See the dashboard</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap pb-24">
+    <div class="grey-panel">
+      <h2 class="card-title text-3xl sm:text-4xl">Good to know</h2>
+      <div class="stagger mt-8">
+        <div class="bento-card plain reveal">
+          <h3 class="text-lg font-semibold">It is good at</h3>
+          <ul class="mt-3 space-y-2 muted"><li>Web APIs that send and receive JSON</li><li>Limits, missing values and wrong inputs</li><li>Rules you wrote in the story</li></ul>
+        </div>
+        <div class="bento-card plain reveal" style="--d:0.12s">
+          <h3 class="text-lg font-semibold">It cannot</h3>
+          <ul class="mt-3 space-y-2 muted"><li>Click through web pages or judge how they look</li><li>Check a rule you did not mention</li></ul>
+        </div>
+        <div class="bento-card plain reveal" style="--d:0.24s">
+          <h3 class="text-lg font-semibold">Keep in mind</h3>
+          <ul class="mt-3 space-y-2 muted"><li>AI can be wrong, so please review what it writes</li><li>Gemini is sometimes busy. Waiting a few minutes helps</li></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+{% block wordmark %}<p class="wordmark display" aria-hidden="true"><span class="line"><span>QA Generator</span></span></p>{% endblock %}

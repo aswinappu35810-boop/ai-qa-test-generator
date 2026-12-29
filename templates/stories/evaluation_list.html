@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Evaluation{% endblock %}
+{% block content %}
+<h1 class="page-title mb-2">Evaluation</h1>
+<p class="mb-6 muted">How many planted bugs in the sample login API the generated tests catch.</p>
+{% for e, s in evaluations %}
+  <a href="{% url 'evaluation_detail' e.pk %}" class="block panel p-4 mb-3 ">
+    <div class="font-medium">{{ e.name }}</div>
+    <div class="text-sm muted">{{ e.created_at|date:"d M Y H:i" }} · {{ s.caught_rate }}% of bugs caught · {{ s.false_alarm_rate }}% false alarms · {{ e.model }}</div>
+  </a>
+{% empty %}
+  <p class="muted">No evaluations yet.</p>
+{% endfor %}
+<p class="mt-6 text-sm muted">Run a new one in a terminal:</p>
+<pre class="mt-2 overflow-x-auto rounded-lg bg-[color:var(--code)] p-3 text-xs text-[color:var(--code-ink)]">.\.venv\Scripts\python manage.py evaluate --suites 3 --repair</pre>
+{% endblock %}

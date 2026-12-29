@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}AI QA Generator{% endblock %}</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%231b1044'/><path d='M9 17l5 5 9-11' fill='none' stroke='%23ffffff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+  {% block head %}{% endblock %}
+  <script>
+    // Runs before anything is drawn, so the page never flashes in another theme.
+    {
+      const THEMES = ["violet", "ocean", "midnight", "gold"]; // the first one is used until the visitor picks
+      let theme;
+      try { theme = localStorage.getItem("look"); } catch { /* storage can be blocked */ }
+      document.documentElement.dataset.theme = THEMES.includes(theme) ? theme : THEMES[0];
+      document.documentElement.classList.add("js");
+    }
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Urbanist:wght@500;600&display=swap">
+  <link rel="stylesheet" href="{% static 'app.css' %}">
+</head>
+<body>
+  <canvas id="backdrop" aria-hidden="true" data-icons="{% static 'icons/' %}" {% block backdrop %}{% endblock %}></canvas>
+  <header class="site-header">
+    <div class="header-row">
+      <a href="{% url 'home' %}" class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.8 4.6 4.6L19 7.4"/></svg></span>AI QA Generator</a>
+      {% with here=request.resolver_match.url_name %}
+      <nav class="site-nav" aria-label="Main">
+        <a href="{% url 'home' %}" class="nav-link" {% if here == 'home' %}aria-current="page"{% endif %}>Home</a>
+        <a href="{% url 'story_list' %}" class="nav-link" {% if 'story' in here or 'case' in here or 'run' in here %}aria-current="page"{% endif %}>Stories</a>
+        <a href="{% url 'dashboard' %}" class="nav-link" {% if here == 'dashboard' %}aria-current="page"{% endif %}>Dashboard</a>
+        <a href="{% url 'evaluation_list' %}" class="nav-link" {% if 'evaluation' in here %}aria-current="page"{% endif %}>Evaluation</a>
+      </nav>
+      {% endwith %}
+      <div class="flex items-center justify-end gap-2">
+        <details id="themes" class="themes">
+          <summary aria-label="Change theme" title="Change theme"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 0 0 0 18c1.7 0 2-1.2 1.4-2.2-.8-1.4 0-2.8 1.6-2.8h2a4 4 0 0 0 4-4c0-5-4-9-9-9z"/><path d="M7.5 11.5h.01M10.5 7.5h.01M15 8h.01"/></svg></summary>
+          <div class="panel themes-list">
+            <button type="button" data-theme="violet"><span class="swatch" style="--a:#f4f4f9;--b:#6414f4"></span><span><b class="block">Violet</b><span class="text-sm muted">Flowing silk, glowing tiles</span></span></button>
+            <button type="button" data-theme="ocean"><span class="swatch" style="--a:#f7fbff;--b:#1c9be6"></span><span><b class="block">Ocean</b><span class="text-sm muted">Calm blue, sonar rings</span></span></button>
+            <button type="button" data-theme="midnight"><span class="swatch" style="--a:#0a0f1f;--b:#3fd9cf"></span><span><b class="block">Midnight</b><span class="text-sm muted">Dark, network of stars</span></span></button>
+            <button type="button" data-theme="gold"><span class="swatch" style="--a:#fffefb;--b:#e3ac2b"></span><span><b class="block">Gold</b><span class="text-sm muted">Warm white, moving cards</span></span></button>
+          </div>
+        </details>
+        <a href="{% url 'story_create' %}" class="btn-light">New story</a>
+      </div>
+    </div>
+  </header>
+  <main class="{% block main_class %}wrap py-10{% endblock %}">
+    {% for message in messages %}
+      <div role="status" class="mb-5 rounded-2xl border px-5 py-3 {% if message.tags == 'error' %}border-red-200 bg-red-50 text-red-800{% else %}border-green-200 bg-green-50 text-green-800{% endif %}">{{ message }}</div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-top">
+        <p class="card-title text-3xl">AI suggests.<br><span class="soft">You decide.</span></p>
+        <nav class="footer-links" aria-label="Pages">
+          <a href="{% url 'story_list' %}"><b>Stories</b><span>Review the cases, run them and see each result</span></a>
+          <a href="{% url 'dashboard' %}"><b>Dashboard</b><span>How your tests are doing and what to do next</span></a>
+          <a href="{% url 'evaluation_list' %}"><b>Evaluation</b><span>How good the generated tests are</span></a>
+        </nav>
+        <button id="motion" type="button" class="btn-light" hidden></button>
+      </div>
+      {% block wordmark %}{% endblock %}
+    </div>
+  </footer>
+  <div id="wait" class="wait" role="alertdialog" aria-labelledby="wait-title" hidden>
+    <div class="panel w-full max-w-md p-8 text-center">
+      <h2 id="wait-title" class="card-title text-2xl"></h2>
+      <p class="mt-2 mb-6 muted"></p>
+      <div class="wait-line"></div>
+    </div>
+  </div>
+  <script src="{% static 'app.js' %}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

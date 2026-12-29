@@ -1,0 +1,31 @@
+<section class="panel p-6 mb-6">
+  <div class="flex flex-wrap items-baseline justify-between gap-2 mb-5">
+    <h2 class="section-title">Results per run</h2>
+    <ul class="flex gap-4 text-xs muted">
+      {% for item in chart.legend %}<li class="flex items-center gap-1.5"><span class="mark {{ item.icon }}"></span>{{ item.label }}</li>{% endfor %}
+    </ul>
+  </div>
+  <div class="relative ml-8" style="height:{{ chart.height }}px">
+    {% for tick in chart.ticks %}
+      <div class="absolute inset-x-0 border-t" style="bottom:{{ tick.bottom }}px;border-color:{% if forloop.first %}var(--axis){% else %}var(--line){% endif %}">
+        <span class="absolute -left-8 -top-2 w-6 text-right text-xs tabular-nums muted">{{ tick.value }}</span>
+      </div>
+    {% endfor %}
+    <div class="absolute inset-0 flex">
+      {% for c in chart.columns %}
+        <a href="{% url 'run_detail' c.run.pk %}" class="group relative flex h-full flex-1 flex-col items-center justify-end outline-none hover:bg-[color:var(--tint)] focus-visible:bg-[color:var(--tint)]"
+           aria-label="Run {{ c.run.pk }}: {{ c.run.n_pass }} passed, {{ c.run.n_fail }} failed, {{ c.run.n_error }} errors">
+          {% for seg in c.segments %}<span class="block w-3/5" style="max-width:24px;margin-top:2px;height:{{ seg.height }}px;background:{{ seg.color }}{% if seg.top %};border-radius:4px 4px 0 0{% endif %}"></span>{% endfor %}
+          <span class="pointer-events-none absolute bottom-full z-10 mb-1 hidden whitespace-nowrap rounded-lg border border-[color:var(--line)] bg-[color:var(--solid)] px-3 py-2 text-xs  shadow group-hover:block group-focus-visible:block {% if forloop.first %}left-0{% elif forloop.last %}right-0{% endif %}">
+            <span class="block font-medium">Run {{ c.run.pk }} · {{ c.run.started_at|date:"d M H:i" }}</span>
+            <span class="block">{{ c.run.n_pass }} passed</span><span class="block">{{ c.run.n_fail }} failed</span><span class="block">{{ c.run.n_error }} errors</span>
+          </span>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="ml-8 mt-1 flex text-xs tabular-nums muted">
+    {% for c in chart.columns %}<span class="flex-1 text-center {% if not forloop.first and not forloop.last %}invisible sm:visible{% endif %}">#{{ c.run.pk }}</span>{% endfor %}
+  </div>
+  <p class="mt-3 text-xs muted">Number of tests in the last {{ chart.columns|length }} run{{ chart.columns|length|pluralize }} with results, oldest first. Select a column to open the run.</p>
+</section>
